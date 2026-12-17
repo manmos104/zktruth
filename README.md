@@ -1,44 +1,41 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/World_Chain-480-00c8ff?style=for-the-badge" alt="World Chain" />
-  <img src="https://img.shields.io/badge/World_ID-ZKP-00ff87?style=for-the-badge" alt="World ID" />
+  <img src="public/zktruth-logo.png" alt="zkTruth" width="320" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TON-0098EA?style=for-the-badge" alt="TON" />
+  <img src="https://img.shields.io/badge/Telegram_Mini_App-26A5E4?style=for-the-badge" alt="Telegram Mini App" />
   <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge" alt="Next.js" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License" />
 </p>
 
 # zkTruth — Proof of Capture
 
-> **Fight misinformation with cryptographic proof of reality.**
+> **Establish trust at the moment of capture, not after the fact.**
 
-zkTruth is a decentralized camera application that cryptographically proves media authenticity using zero-knowledge proofs and blockchain timestamping on World Chain.
+zkTruth is a Proof of Capture application built on **TON** and delivered as a **Telegram Mini App**. It cryptographically binds media to the moment it was captured, so anyone can later verify when and where it was taken, who captured it, and that it has not been modified since.
 
-In a world where AI-generated deepfakes are indistinguishable from reality, zkTruth establishes trust at the point of capture — not after the fact.
+In a world where AI-generated deepfakes are indistinguishable from reality, after-the-fact detection is a losing game. zkTruth takes the other side: prove authenticity at the source.
 
----
-
-## The Problem
-
-- **4.7B** AI-generated images created in 2025 alone
-- **67%** of people can't distinguish real from AI content
-- **96%** of deepfakes are created without consent
-
-No existing solution simultaneously verifies that content was captured by a real device, at a specific time and place, by a verified human, and has not been tampered with since capture.
+- 🤖 **Bot**: [@zktruth_bot](https://t.me/zktruth_bot)
+- 📣 **Channel**: [@zktruth_capture](https://t.me/zktruth_capture)
 
 ---
 
 ## How It Works
 
 ```
-📸 CAPTURE  →  🔐 VERIFY  →  ⛓ MINT & SHARE
+📸 CAPTURE  →  🔐 HASH & SIGN  →  ⛓ ANCHOR & SHARE
 ```
 
 ### 1. Capture
-Take a photo or video. GPS coordinates, UTC timestamp, and device metadata are embedded in real-time.
+Take a photo or video in the app. GPS coordinates, UTC timestamp, and device metadata are embedded in real time.
 
-### 2. Verify
-Authenticate with **World ID** using zero-knowledge proofs. Prove you're human without revealing your identity.
+### 2. Hash & Sign
+A **SHA-256** content hash is generated at capture time, creating a tamper-proof fingerprint of the exact media.
 
-### 3. Mint & Share
-SHA-256 content hash is minted as an **ERC-721 NFT** on **World Chain** (Chain ID: 480). Share your verified proof on any platform.
+### 3. Anchor & Share
+The proof is anchored on the **TON** blockchain and published through the Telegram channel. Each proof gets a shareable `/proof/<hash>` page with OGP cards for X, Farcaster, and other platforms.
 
 ---
 
@@ -46,12 +43,13 @@ SHA-256 content hash is minted as an **ERC-721 NFT** on **World Chain** (Chain I
 
 | Feature | Description |
 |---------|-------------|
-| **Zero-Knowledge Proof** | World ID verifies you're human without revealing identity |
-| **Content Hashing** | SHA-256 tamper-proof fingerprint generated at capture time |
-| **On-Chain Record** | Immutable timestamp and proof on World Chain |
-| **Real-Time Metadata** | GPS, time, device info overlaid on camera view |
-| **Social Sharing** | Export verified proof to X, Instagram, Farcaster |
-| **Photo & Video** | Supports both photo capture and video recording |
+| **Proof of Capture** | Trust established at the moment of capture, not by later analysis |
+| **Content Hashing** | SHA-256 fingerprint generated at capture time; any modification is detectable |
+| **TON Anchoring** | Immutable timestamp and proof record on the TON blockchain |
+| **Telegram Native** | Mini App capture flow, Bot API channel publishing, TON Connect wallet |
+| **Real-Time Metadata** | GPS, UTC time, and device info bound to the capture |
+| **Shareable Proofs** | `/proof/<hash>` pages with OGP cards for social sharing |
+| **Leaderboard & Mint** | Capture activity ranking and mint functionality |
 | **Mobile-First PWA** | Optimized for iPhone/Android with native camera access |
 
 ---
@@ -60,12 +58,13 @@ SHA-256 content hash is minted as an **ERC-721 NFT** on **World Chain** (Chain I
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
-| Frontend | Next.js 16 + React 19 | PWA camera application |
-| Identity | World ID (ZKP) | Human verification |
-| Integrity | SHA-256 + C2PA (Phase 2) | Tamper detection |
-| Blockchain | World Chain (ID: 480) | Immutable proof storage |
-| Wallet | Privy (embedded wallets) | Non-custodial wallet |
-| Storage | Arweave / Irys (Phase 2) | Permanent media storage |
+| Frontend | Next.js 16 + React 19 | PWA / Mini App interface |
+| Platform | Telegram Mini App (`@twa-dev/sdk`) | In-Telegram capture and sharing |
+| Blockchain | TON (`@ton/ton`, `@ton/core`, TON Connect) | Proof anchoring and wallet connection |
+| Integrity | SHA-256 | Tamper detection |
+| Storage | Cloudflare R2 (S3-compatible) | Media storage |
+| Cache / Data | Upstash Redis | Leaderboard and app data |
+| Hosting | Vercel | Deployment |
 
 ---
 
@@ -73,7 +72,7 @@ SHA-256 content hash is minted as an **ERC-721 NFT** on **World Chain** (Chain I
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - npm or yarn
 
 ### Installation
@@ -91,102 +90,36 @@ npm install --legacy-peer-deps
 npm run dev
 
 # HTTPS (required for mobile camera access)
-npx next dev --experimental-https -p 3000
+npm run dev:https
 ```
 
 Open [https://localhost:3000](https://localhost:3000) in your browser.
-
-### Mobile Testing
-
-1. Run HTTPS dev server: `npx next dev --experimental-https -p 3000`
-2. Find your local IP: `ipconfig getifaddr en0`
-3. Open `https://<your-ip>:3000` on your phone's browser
-4. Accept the self-signed certificate warning
-
----
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────┐
-│                 zkTruth App                  │
-│         (Next.js PWA / React 19)            │
-├──────────┬──────────┬───────────────────────┤
-│  Camera  │ Metadata │    UI / Sharing       │
-│  Module  │ Overlay  │    Module             │
-├──────────┴──────────┴───────────────────────┤
-│            Proof of Capture Engine           │
-│  ┌────────┐ ┌─────────┐ ┌────────────────┐  │
-│  │SHA-256 │ │World ID │ │  GPS + Time    │  │
-│  │Hashing │ │  (ZKP)  │ │  Capture       │  │
-│  └────┬───┘ └────┬────┘ └───────┬────────┘  │
-│       └──────────┼──────────────┘            │
-│                  ▼                            │
-│         Proof Structure (JSON)               │
-├──────────────────────────────────────────────┤
-│          World Chain (ID: 480)               │
-│     ERC-721 NFT + Immutable Timestamp        │
-└──────────────────────────────────────────────┘
-```
-
----
-
-## Roadmap
-
-### Phase 1: MVP ✅ Complete
-- [x] Mobile-first PWA camera with real-time metadata overlay
-- [x] SHA-256 content hashing at capture time
-- [x] World ID integration (zero-knowledge human verification)
-- [x] Social sharing with embedded proof data
-- [x] Photo and video capture support
-- [x] Splash screen with brand animation
-
-### Phase 2: On-Chain Infrastructure 🔄 In Progress
-- [ ] ERC-721 smart contract deployment on World Chain
-- [ ] Real NFT minting with on-chain attestation
-- [ ] C2PA integration for media authenticity standard
-- [ ] Arweave / Irys permanent storage
-- [ ] Gasless minting for World ID verified users
-
-### Phase 3: Ecosystem & Scale 📋 Planned
-- [ ] Public verification portal
-- [ ] API for third-party integration
-- [ ] Media organization partnerships
-- [ ] Multi-chain expansion (Ethereum, Optimism, Base)
-- [ ] Proof of Capture SDK for developers
 
 ---
 
 ## Use Cases
 
-- **🏛 Citizen Journalism** — Verify war zone footage and eyewitness reports
-- **⚖️ Legal Evidence** — Tamper-proof photographic evidence for courts
-- **🌱 Environmental Monitoring** — Authenticated deforestation/pollution records
-- **🎨 Content Authenticity** — Creators prove original authorship vs AI copies
+- **🏛 Citizen Journalism** — Verify footage and eyewitness reports from conflict zones
+- **⚖️ Legal Evidence** — Tamper-proof photographic evidence
+- **🌱 Environmental Monitoring** — Authenticated deforestation and pollution records
+- **🎨 Content Authenticity** — Creators prove original authorship against AI copies
 - **🗳 Election Monitoring** — Verified records of polling stations
 
 ---
 
-## Security Model
+## Honest Limitations
 
-| Threat | Mitigation |
-|--------|-----------|
-| Content manipulation | SHA-256 hash detects any modification |
-| Identity spoofing | World ID biometric uniqueness (1 person = 1 ID) |
-| Timestamp manipulation | Blockchain consensus on World Chain |
-| Metadata forgery | On-device capture binding |
+zkTruth proves **when, where, and by whom** media was captured, and that it has not been modified since capture.
 
-### Honest Limitations
-
-zkTruth proves **when, where, and by whom** media was captured, and that it hasn't been modified. It does **not** verify the semantic meaning of content (e.g., photographing a screen showing fake content).
+It does **not** prove that the content itself is true. Photographing a screen that shows fake content still produces a valid proof of that photograph. Proof of Capture is a foundation for verification — not a substitute for judgment.
 
 ---
 
 ## Project Links
 
+- **Telegram Bot**: [t.me/zktruth_bot](https://t.me/zktruth_bot)
+- **Telegram Channel**: [t.me/zktruth_capture](https://t.me/zktruth_capture)
 - **GitHub**: [github.com/manmos104/zktruth](https://github.com/manmos104/zktruth)
-- **World Developer Portal**: [developer.worldcoin.org](https://developer.worldcoin.org)
-- **World Chain Explorer**: [worldchain-mainnet.explorer.alchemy.com](https://worldchain-mainnet.explorer.alchemy.com)
 
 ---
 
